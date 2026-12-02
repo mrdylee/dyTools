@@ -1,0 +1,5 @@
+{
+  "dynote": {"name": "Dynote", "guide": "dynote/", "tag_prefix": "dynote-v"},
+  "dyats": {"name": "Dy ATS", "guide": "dyats/", "tag_prefix": "dyats-v"},
+  "dynsight": {"name": "Dynsight", "guide": "dynsight/", "tag_prefix": "dynsight-v"}
+}
