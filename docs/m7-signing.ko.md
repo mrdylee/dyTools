@@ -19,6 +19,22 @@ m7-update.tar
 - `SIGNING_KEY`에 서명용 RSA 개인키의 PEM 경로를 지정합니다. 개인키는 승인된 서명 환경에 보관하고 Git이나 배포 패키지에 포함하지 않습니다.
 - `TRUSTED_PUBLIC_KEY`는 수신 측이 별도로 확보한 검증용 RSA 공개키의 PEM 경로입니다.
 
+## 스크립트로 서명과 검증
+
+[m7_package.py](../tools/m7_package.py)를 열어 내려받거나, 이 저장소를 복제해 `tools/m7_package.py`를 사용합니다. Python 3.8 이상과 OpenSSL CLI가 필요합니다.
+
+저장소 루트에서 위 입력 경로를 지정한 뒤 실행합니다. 스크립트만 복사한 경우 `tools/m7_package.py`를 저장한 경로로 바꿉니다.
+
+```sh
+set -eu
+PACKAGE=./m7-update.tar
+python3 tools/m7_package.py pack "$M7_UPDATE_BIN" "$INFORMATION_FILE" \
+  "$SIGNING_KEY" "$PACKAGE"
+python3 tools/m7_package.py verify "$PACKAGE" "$TRUSTED_PUBLIC_KEY"
+```
+
+`pack`은 TAR 안에 원래 바이너리 파일명을 유지하며, 같은 경로에 있는 출력 파일을 덮어쓰지 않습니다. `verify`가 성공하면 `Verified OK`와 바이너리 파일명을 출력합니다.
+
 ## 2. 서명과 패키징
 
 입력 경로를 지정한 뒤 `tar`와 OpenSSL CLI가 있는 환경에서 실행합니다. 아래 파일명은 예시입니다. 수신 측이 빌드 결과물의 이름을 요구하면 그 이름을 유지합니다.
