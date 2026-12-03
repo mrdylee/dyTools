@@ -36,6 +36,8 @@ def write_tar(output, entries):
 def pack(firmware, information, private_key, package):
     if not FIRMWARE_NAME.fullmatch(firmware.name):
         raise ValueError("Expected an ASCII firmware filename ending in .bin (max 100 characters)")
+    if private_key.samefile(firmware) or private_key.samefile(information):
+        raise ValueError("The signing key file cannot be a firmware or information input")
     with TemporaryDirectory(dir=package.parent, prefix=".m7-package-") as workspace:
         staging = Path(workspace)
         payload = staging / PAYLOAD

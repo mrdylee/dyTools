@@ -43,8 +43,12 @@ python3 tools/m7_package.py verify "$PACKAGE" "$TRUSTED_PUBLIC_KEY"
 set -eu
 umask 077
 export COPYFILE_DISABLE=1
-stage=$(mktemp -d)
 
+if [ "$M7_UPDATE_BIN" -ef "$SIGNING_KEY" ] || [ "$INFORMATION_FILE" -ef "$SIGNING_KEY" ]; then
+  printf '%s\n' '서명용 개인키를 바이너리나 정보 파일로 지정할 수 없습니다.' >&2
+  exit 1
+fi
+stage=$(mktemp -d)
 cp "$M7_UPDATE_BIN" "$stage/m7-update.bin"
 cp "$INFORMATION_FILE" "$stage/information.txt"
 tar --format ustar -cf "$stage/payload.tar" -C "$stage" m7-update.bin information.txt
@@ -58,23 +62,16 @@ printf '%s\n' "$stage/m7-update.tar"
 
 ## 3. 배포 전 검증
 
-`PACKAGE`에 생성된 `m7-update.tar`의 경로를 지정합니다. 패키지에서 꺼낸 안쪽 TAR의 바이트를 그대로 검증합니다.
+수동으로 만든 패키지도 [m7_package.py](../tools/m7_package.py)로 검증합니다. `PACKAGE`에 생성된 `m7-update.tar`의 경로를 지정합니다.
 
 ```sh
 set -eu
-umask 077
-check_dir=$(mktemp -d)
-
-tar -xOf "$PACKAGE" payload.tar > "$check_dir/payload.tar"
-tar -xOf "$PACKAGE" payload.tar.sig > "$check_dir/payload.tar.sig"
-openssl dgst -sha256 -sigopt rsa_padding_mode:pkcs1 \
-  -verify "$TRUSTED_PUBLIC_KEY" -signature "$check_dir/payload.tar.sig" \
-  "$check_dir/payload.tar"
-tar -tf "$check_dir/payload.tar"
+python3 tools/m7_package.py verify "$PACKAGE" "$TRUSTED_PUBLIC_KEY"
 ```
 
-정상 패키지는 `Verified OK`를 출력합니다. 배포 전에는 정상 패키지 외에 다음 경우의 업데이트가 모두 거부되는지 확인합니다.
+스크립트는 바깥 TAR의 두 파일, 안쪽 TAR의 서명, 서명된 안쪽 TAR의 항목 구성을 검사합니다. 정상 패키지는 `Verified OK`를 출력합니다. 배포 전에는 다음 경우의 업데이트가 모두 거부되는지 확인합니다.
 
+- 바깥 TAR에 지정된 두 파일 외의 항목이 있거나, 필요한 항목이 빠지거나 중복된 경우
 - 서명은 그대로 두고 안쪽 TAR에서 바이너리 또는 정보 파일을 각각 변경한 경우
 - 서명 파일이 변경되거나 다른 공개키로 검증한 경우
 
