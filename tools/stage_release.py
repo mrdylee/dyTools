@@ -71,6 +71,7 @@ def main():
     parser.add_argument("assets", nargs="+", type=Path)
     parser.add_argument("--checksums", required=True, type=Path, help="Approved SHA-256 manifest")
     parser.add_argument("--notes", required=True, type=Path, help="Reviewed public release notes")
+    parser.add_argument("--test-release", action="store_true", help="Use the public prelease channel")
     parser.add_argument("--create-draft", action="store_true", help="Create an unpublished GitHub release")
     args = parser.parse_intermixed_args()
 
@@ -79,15 +80,19 @@ def main():
             directory = Path(temporary)
             names = stage(args, directory)
             tag = f"{args.product}-v{args.version}"
+            title = f"{PRODUCTS[args.product]} v{args.version}"
+            if args.test_release:
+                tag = f"prelease-{tag}"
+                title += " (테스트)"
             print(f"{REPO} {tag}: {', '.join(names)}", flush=True)
             if args.create_draft:
                 command = [
                     "gh", "release", "create", tag, *(str(directory / name) for name in names),
                     "--repo", REPO, "--target", "main", "--draft", "--latest=false",
-                    "--title", f"{PRODUCTS[args.product]} v{args.version}",
+                    "--title", title,
                     "--notes-file", str(directory / "notes.md"),
                 ]
-                if "-" in args.version:
+                if args.test_release or "-" in args.version:
                     command.append("--prerelease")
                 subprocess.run(command, check=True)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:

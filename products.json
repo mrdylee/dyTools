@@ -1,5 +1,5 @@
 {
-  "dynote": {"name": "Dynote", "guide": "dynote/", "tag_prefix": "dynote-v"},
-  "dyats": {"name": "Dy ATS", "guide": "dyats/", "tag_prefix": "dyats-v"},
-  "dynsight": {"name": "Dynsight", "guide": "dynsight/", "tag_prefix": "dynsight-v"}
+  "dynote": {"name": "Dynote", "guide": "dynote/", "tag_prefix": "dynote-v", "test_guide": "prelease/dynote/", "test_tag_prefix": "prelease-dynote-v"},
+  "dyats": {"name": "Dy ATS", "guide": "dyats/", "tag_prefix": "dyats-v", "test_guide": "prelease/dyats/", "test_tag_prefix": "prelease-dyats-v"},
+  "dynsight": {"name": "Dynsight", "guide": "dynsight/", "tag_prefix": "dynsight-v", "test_guide": "prelease/dynsight/", "test_tag_prefix": "prelease-dynsight-v"}
 }
